@@ -56,7 +56,9 @@ abstract final class Update {
       // 定制版：用「公开 tag 列表」精确判定是否有更新版本，而不是简单地「与本机 tag 不相等」。
       // 1) 公开列表首条 == 本机 tag        → 已是最新（不提示）
       // 2) 本机 tag 在公开列表里但非首条   → 确有更新版本（提示）
-      // 3) 本机 tag 不在公开列表（draft/未发布/本地自构建）→ 不提示，避免误报
+      // 3) 本机 tag 不在公开列表 → fallback 到 buildTime 比较。
+      //    不能直接判定「已是最新」：该 tag 可能是 draft/本地构建，也可能是版本号被跳过/删除
+      //    （例如 v2.2.1 从未公开、发 v2.2.2 时被删），此时旧装机版必须仍能检测到更新。
       final List<String> remoteTags = releaseList
           .map((e) => '${(e as Map)['tag_name'] ?? ''}')
           .where((e) => e.isNotEmpty)
@@ -66,8 +68,15 @@ abstract final class Update {
       if (BuildConfig.tag.isNotEmpty && remoteTag.isNotEmpty) {
         if (remoteTag == BuildConfig.tag) {
           hasNewVersion = false;
+        } else if (remoteTags.contains(BuildConfig.tag)) {
+          hasNewVersion = true;
         } else {
-          hasNewVersion = remoteTags.contains(BuildConfig.tag);
+          // 本机 tag 不在公开列表：可能是 draft/本地构建，也可能是版本号被跳过/删除。
+          // fallback 到 buildTime 比较，避免旧装机版（如从 draft 装的 v2.2.1）漏更新。
+          final int latest =
+              DateTime.parse(data['created_at']).millisecondsSinceEpoch ~/
+                  1000;
+          hasNewVersion = latest > BuildConfig.buildTime;
         }
       } else {
         final int latest =
