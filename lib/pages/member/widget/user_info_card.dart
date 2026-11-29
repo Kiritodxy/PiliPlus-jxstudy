@@ -17,8 +17,6 @@ import 'package:PiliPlus/models_new/space/space/followings_followed_upper.dart';
 import 'package:PiliPlus/models_new/space/space/images.dart';
 import 'package:PiliPlus/models_new/space/space/pr_info.dart';
 import 'package:PiliPlus/models_new/space/space/top.dart';
-import 'package:PiliPlus/pages/fan/view.dart';
-import 'package:PiliPlus/pages/follow/view.dart';
 import 'package:PiliPlus/pages/follow_type/followed/view.dart';
 import 'package:PiliPlus/pages/member/widget/header_layout_widget.dart';
 import 'package:PiliPlus/pages/member_guard/view.dart';
@@ -34,11 +32,9 @@ import 'package:PiliPlus/utils/extension/theme_ext.dart';
 import 'package:PiliPlus/utils/image_utils.dart';
 import 'package:PiliPlus/utils/num_utils.dart';
 import 'package:PiliPlus/utils/page_utils.dart';
-import 'package:PiliPlus/utils/platform_utils.dart';
 import 'package:PiliPlus/utils/utils.dart';
 import 'package:cached_network_image_ce/cached_network_image.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
-import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:material_ui/material_ui.dart';
 
 class UserInfoCard extends StatelessWidget {
@@ -90,32 +86,17 @@ class UserInfoCard extends StatelessWidget {
     required UserInfoType type,
   }) {
     int? count;
-    VoidCallback? onTap;
     switch (type) {
+      // 定制版：关注/粉丝数字不可点击，也无法长按弹数量（无法查看名单）
       case UserInfoType.fan:
         count = card.fans;
-        onTap = () => FansPage.toFansPage(
-          mid: card.mid,
-          name: card.name,
-        );
       case UserInfoType.follow:
         count = card.attention;
-        onTap = () => FollowPage.toFollowPage(
-          mid: card.mid,
-          name: card.name,
-        );
       case UserInfoType.like:
         count = card.likes?.likeNum;
     }
-    void onShowCount() => SmartDialog.showToast(
-      '${type.title}: $count',
-      alignment: const Alignment(0.0, -0.8),
-    );
     return GestureDetector(
       behavior: .opaque,
-      onTap: onTap,
-      onLongPress: PlatformUtils.isMobile ? onShowCount : null,
-      onSecondaryTap: PlatformUtils.isDesktop ? onShowCount : null,
       child: Align(
         alignment: type.alignment,
         widthFactor: 1.0,

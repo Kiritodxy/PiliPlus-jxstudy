@@ -524,12 +524,7 @@ abstract final class PiliScheme {
         required String? type,
       }) {
         switch (type) {
-          case 'follow':
-            FollowPage.toFollowPage(mid: mid);
-            break;
-          case 'fans':
-            FansPage.toFansPage(mid: mid);
-            break;
+          // 定制版：follow / fans 不再跳转名单页，走 default 打开用户主页
           case 'followed':
             FollowedPage.toFollowedPage(mid: mid);
             break;

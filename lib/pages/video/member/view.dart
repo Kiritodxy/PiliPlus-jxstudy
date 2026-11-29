@@ -17,8 +17,6 @@ import 'package:PiliPlus/models/common/member/user_info_type.dart';
 import 'package:PiliPlus/models/member/info.dart';
 import 'package:PiliPlus/models_new/space/space_archive/item.dart';
 import 'package:PiliPlus/models_new/video/video_detail/episode.dart';
-import 'package:PiliPlus/pages/fan/view.dart';
-import 'package:PiliPlus/pages/follow/view.dart';
 import 'package:PiliPlus/pages/member_video/widgets/video_card_h_member_video.dart';
 import 'package:PiliPlus/pages/video/controller.dart';
 import 'package:PiliPlus/pages/video/introduction/ugc/controller.dart';
@@ -412,35 +410,24 @@ class _HorizontalMemberPageState extends State<HorizontalMemberPage> {
     required MemberInfoModel memberInfoModel,
   }) {
     dynamic num;
-    VoidCallback? onTap;
     switch (type) {
+      // 定制版：关注/粉丝数字不可点击（无法查看名单）
       case UserInfoType.fan:
         num = userStat['follower'] != null
             ? NumUtils.numFormat(userStat['follower'])
             : '';
-        onTap = () => FansPage.toFansPage(
-          mid: widget.mid,
-          name: memberInfoModel.name,
-        );
       case UserInfoType.follow:
         num = userStat['following'] ?? '';
-        onTap = () => FollowPage.toFollowPage(
-          mid: widget.mid,
-          name: memberInfoModel.name,
-        );
       case UserInfoType.like:
         num = userStat['likes'] != null
             ? NumUtils.numFormat(userStat['likes'])
             : '';
     }
-    return GestureDetector(
-      onTap: onTap,
-      child: Text(
-        '$num${type.title}',
-        style: TextStyle(
-          fontSize: 14,
-          color: colorScheme.outline,
-        ),
+    return Text(
+      '$num${type.title}',
+      style: TextStyle(
+        fontSize: 14,
+        color: colorScheme.outline,
       ),
     );
   }
